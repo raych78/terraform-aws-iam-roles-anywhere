@@ -1,4 +1,4 @@
-module github.com/your-github-username/terraform-aws-iam-roles-anywhere/test
+module github.com/raych78/terraform-aws-iam-roles-anywhere/test
 
 go 1.21
 

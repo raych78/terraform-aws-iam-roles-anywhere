@@ -4,7 +4,6 @@
 
 This Terraform module provisions [AWS IAM Roles Anywhere](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html) — a service that lets on-premises servers, CI/CD agents, Kubernetes clusters, or any external workload authenticate to AWS using X.509 certificates and assume IAM roles, without storing a single static access key.
 
-Used and battle-tested in a production fintech environment (regulated under French banking law).
 
 ---
 
