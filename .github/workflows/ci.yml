@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Terraform Validate & Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.9"
+
+      - name: terraform fmt check (root)
+        run: terraform fmt -check -recursive
+
+      - name: terraform init + validate (root)
+        run: |
+          terraform init -backend=false
+          terraform validate
+        env:
+          AWS_DEFAULT_REGION: eu-west-1
+
+      - name: terraform init + validate (basic example)
+        run: |
+          cd examples/basic
+          terraform init -backend=false
+          terraform validate
+        env:
+          AWS_DEFAULT_REGION: eu-west-1
+
+      - name: terraform init + validate (advanced example)
+        run: |
+          cd examples/advanced
+          terraform init -backend=false
+          terraform validate
+        env:
+          AWS_DEFAULT_REGION: eu-west-1
+
+  tflint:
+    name: TFLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+
+      - name: Init TFLint
+        run: tflint --init
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Run TFLint
+        run: tflint --recursive
+
+  terratest-plan:
+    name: Terratest (Plan only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "~1.21"
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.9"
+          terraform_wrapper: false
+
+      - name: Run Terratest (plan only)
+        run: |
+          cd test
+          go mod download
+          go test -v -timeout 10m -run TestBasicExample
+        env:
+          AWS_DEFAULT_REGION: eu-west-1
+          AWS_ACCESS_KEY_ID: fake
+          AWS_SECRET_ACCESS_KEY: fake
+          # LOCALSTACK_PRO is intentionally NOT set — plan-only mode

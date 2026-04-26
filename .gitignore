@@ -1,0 +1,27 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Sensitive files — never commit private keys or CA certs
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Go test binaries
+test/*.test
+
+# Editor
+.idea/
+.vscode/
+*.swp
+.DS_Store
